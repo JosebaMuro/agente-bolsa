@@ -134,3 +134,7 @@ data class CycleReport(
     val halted: Boolean = false,
     val errors: List<String> = emptyList(),
 )
+
+/** Proveedor de IA que hace de analista. */
+@Serializable
+enum class AiProvider { CLAUDE, OPENAI_COMPATIBLE }

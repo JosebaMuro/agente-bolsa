@@ -31,7 +31,7 @@ class AgentWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
     override suspend fun doWork(): Result {
         val repo = AgentRepository.get(applicationContext)
         val store = repo.store
-        if (!store.autoRun || !store.hasBrokerKeys() || !store.hasClaudeKey()) return Result.success()
+        if (!store.autoRun || !store.hasBrokerKeys() || !store.hasAiConfig()) return Result.success()
 
         val open = runCatching {
             val (k, s) = store.alpacaKeys(store.mode)

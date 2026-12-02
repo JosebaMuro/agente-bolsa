@@ -7,6 +7,7 @@ import com.agentebolsa.app.data.AgentRepository
 import com.agentebolsa.app.data.PendingOrder
 import com.agentebolsa.app.data.Portfolio
 import com.agentebolsa.app.worker.AgentWorker
+import com.agentebolsa.core.AiProvider
 import com.agentebolsa.core.CycleReport
 import com.agentebolsa.core.RiskSettings
 import com.agentebolsa.core.TradingMode
@@ -30,6 +31,12 @@ data class SettingsState(
     val hasPaperKeys: Boolean,
     val hasLiveKeys: Boolean,
     val hasClaudeKey: Boolean,
+    val aiProvider: AiProvider,
+    val openAiBaseUrl: String,
+    val openAiModel: String,
+    val hasOpenAiKey: Boolean,
+    /** La IA elegida está lista para usarse. */
+    val hasAiConfig: Boolean,
 )
 
 data class UiState(
@@ -72,6 +79,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         hasPaperKeys = store.hasBrokerKeys(TradingMode.SIMULADO),
         hasLiveKeys = store.hasBrokerKeys(TradingMode.REAL),
         hasClaudeKey = store.hasClaudeKey(),
+        aiProvider = store.aiProvider,
+        openAiBaseUrl = store.openAiBaseUrl,
+        openAiModel = store.openAiModel,
+        hasOpenAiKey = store.hasOpenAiKey(),
+        hasAiConfig = store.hasAiConfig(),
     )
 
     private fun reloadLocal() {
@@ -193,6 +205,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         store.alpacaPaperKey = ""; store.alpacaPaperSecret = ""
         store.alpacaLiveKey = ""; store.alpacaLiveSecret = ""
         store.claudeKey = ""
+        store.openAiKey = ""
         store.autoRun = false
         AgentWorker.schedule(getApplication(), false, store.intervalMinutes)
         reloadLocal(); refresh()
@@ -221,6 +234,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setModel(m: String) { store.model = m; reloadLocal() }
     fun setUseNews(v: Boolean) { store.useNews = v; reloadLocal() }
+    fun setAiProvider(p: AiProvider) { store.aiProvider = p; reloadLocal() }
+    fun saveOpenAi(baseUrl: String, model: String, key: String) {
+        if (baseUrl.isNotBlank()) store.openAiBaseUrl = baseUrl
+        if (model.isNotBlank()) store.openAiModel = model
+        if (key.isNotBlank()) store.openAiKey = key
+        reloadLocal()
+        show("Configuración de la IA guardada.")
+    }
     fun setWatchlist(text: String) {
         store.watchlist = text.split(',', ' ', ';', '\n').map { it.trim().uppercase() }.filter { it.isNotEmpty() }
         reloadLocal()

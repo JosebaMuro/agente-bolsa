@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.agentebolsa.core.AiProvider
 import com.agentebolsa.core.ClaudeAnalyst
+import com.agentebolsa.core.OpenAiCompatibleAnalyst
 import com.agentebolsa.core.CycleReport
 import com.agentebolsa.core.OrderRequest
 import com.agentebolsa.core.RiskSettings
@@ -39,6 +41,7 @@ class Store(context: Context) {
     var alpacaLiveKey by SecureString("alpaca_live_key")
     var alpacaLiveSecret by SecureString("alpaca_live_secret")
     var claudeKey by SecureString("claude_key")
+    var openAiKey by SecureString("openai_key")
 
     fun alpacaKeys(mode: TradingMode): Pair<String, String> = when (mode) {
         TradingMode.SIMULADO -> alpacaPaperKey to alpacaPaperSecret
@@ -49,6 +52,14 @@ class Store(context: Context) {
         alpacaKeys(mode).let { it.first.isNotBlank() && it.second.isNotBlank() }
 
     fun hasClaudeKey(): Boolean = claudeKey.isNotBlank()
+    fun hasOpenAiKey(): Boolean = openAiKey.isNotBlank()
+
+    /** true si la IA elegida tiene lo necesario para funcionar. */
+    fun hasAiConfig(): Boolean = when (aiProvider) {
+        AiProvider.CLAUDE -> hasClaudeKey()
+        // La clave es opcional para servidores locales (Ollama, LM Studio).
+        AiProvider.OPENAI_COMPATIBLE -> openAiBaseUrl.isNotBlank() && openAiModel.isNotBlank()
+    }
 
     // --- Ajustes ---
     var mode: TradingMode
@@ -70,6 +81,18 @@ class Store(context: Context) {
     var model: String
         get() = prefs.getString("model", null) ?: ClaudeAnalyst.DEFAULT_MODEL
         set(v) = prefs.edit().putString("model", v).apply()
+
+    var aiProvider: AiProvider
+        get() = runCatching { AiProvider.valueOf(prefs.getString("ai_provider", null) ?: "") }.getOrDefault(AiProvider.CLAUDE)
+        set(v) = prefs.edit().putString("ai_provider", v.name).apply()
+
+    var openAiBaseUrl: String
+        get() = prefs.getString("openai_base_url", null) ?: OpenAiCompatibleAnalyst.DEFAULT_BASE_URL
+        set(v) = prefs.edit().putString("openai_base_url", v.trim()).apply()
+
+    var openAiModel: String
+        get() = prefs.getString("openai_model", null) ?: "gpt-4o"
+        set(v) = prefs.edit().putString("openai_model", v.trim()).apply()
 
     var useNews: Boolean
         get() = prefs.getBoolean("use_news", true)

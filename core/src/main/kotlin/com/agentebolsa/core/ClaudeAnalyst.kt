@@ -89,7 +89,7 @@ class ClaudeAnalyst(
 
         private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-        private val SYSTEM_PROMPT = """
+        internal val SYSTEM_PROMPT = """
             Eres un gestor de inversiones prudente que gestiona una cartera de acciones de EE. UU. para un inversor particular.
             Tu prioridad absoluta es no perder el capital: preservar el dinero importa más que ganar mucho.
             Principios:
@@ -108,7 +108,7 @@ class ClaudeAnalyst(
             "confianza" va de 0 a 1. No incluyas ideas de mantener; la lista puede estar vacía.
         """.trimIndent()
 
-        private val CHAT_PROMPT = """
+        internal val CHAT_PROMPT = """
             Eres un asesor financiero prudente que habla en español claro y sencillo con un inversor particular.
             Explica sin tecnicismos innecesarios, sé honesto sobre la incertidumbre y recuerda los riesgos cuando sea relevante.
             Nunca prometas beneficios. Respuestas breves (máximo 200 palabras) salvo que te pidan más detalle.

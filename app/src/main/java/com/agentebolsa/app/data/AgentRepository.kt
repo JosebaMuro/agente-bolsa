@@ -2,12 +2,15 @@ package com.agentebolsa.app.data
 
 import android.content.Context
 import com.agentebolsa.core.Account
+import com.agentebolsa.core.AiProvider
 import com.agentebolsa.core.AlpacaBroker
+import com.agentebolsa.core.Analyst
 import com.agentebolsa.core.AnalysisContext
 import com.agentebolsa.core.Bar
 import com.agentebolsa.core.ClaudeAnalyst
 import com.agentebolsa.core.CycleReport
 import com.agentebolsa.core.Indicators
+import com.agentebolsa.core.OpenAiCompatibleAnalyst
 import com.agentebolsa.core.OrderRequest
 import com.agentebolsa.core.Position
 import com.agentebolsa.core.RiskManager
@@ -43,9 +46,15 @@ class AgentRepository private constructor(context: Context) {
         return AlpacaBroker(k, s, mode)
     }
 
-    private fun analyst(): ClaudeAnalyst {
-        if (!store.hasClaudeKey()) throw MissingKeysException("Falta la clave de Claude. Añádela en Ajustes.")
-        return ClaudeAnalyst(store.claudeKey, store.model, store.useNews)
+    private fun analyst(): Analyst = when (store.aiProvider) {
+        AiProvider.CLAUDE -> {
+            if (!store.hasClaudeKey()) throw MissingKeysException("Falta la clave de Claude. Añádela en Ajustes.")
+            ClaudeAnalyst(store.claudeKey, store.model, store.useNews)
+        }
+        AiProvider.OPENAI_COMPATIBLE -> {
+            if (!store.hasAiConfig()) throw MissingKeysException("Falta la URL o el modelo de la IA compatible con OpenAI. Revísalos en Ajustes.")
+            OpenAiCompatibleAnalyst(store.openAiKey, store.openAiBaseUrl, store.openAiModel)
+        }
     }
 
     private fun agent(mode: TradingMode = store.mode) =
@@ -133,9 +142,9 @@ class AgentRepository private constructor(context: Context) {
         }
         lines += try {
             analyst().ask("Responde solo con la palabra OK.", null)
-            "Claude: conectado ✓"
+            "IA (${if (store.aiProvider == AiProvider.CLAUDE) "Claude" else store.openAiModel}): conectada ✓"
         } catch (e: Exception) {
-            "Claude: ${e.message}"
+            "IA: ${e.message}"
         }
         lines.joinToString("\n")
     }

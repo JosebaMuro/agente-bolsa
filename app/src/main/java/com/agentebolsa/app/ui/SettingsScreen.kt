@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.agentebolsa.core.AiProvider
 import com.agentebolsa.core.ClaudeAnalyst
 import com.agentebolsa.core.RiskSettings
 import com.agentebolsa.core.TradingMode
@@ -94,6 +95,9 @@ fun SettingsScreen(state: UiState, s: SettingsState, vm: MainViewModel, modifier
     var claude by rememberSaveable { mutableStateOf("") }
     var watchlist by rememberSaveable(s.watchlist) { mutableStateOf(s.watchlist) }
     var askReal by remember { mutableStateOf(false) }
+    var oaUrl by rememberSaveable(s.openAiBaseUrl) { mutableStateOf(s.openAiBaseUrl) }
+    var oaModel by rememberSaveable(s.openAiModel) { mutableStateOf(s.openAiModel) }
+    var oaKey by rememberSaveable { mutableStateOf("") }
     var confirmDelete by remember { mutableStateOf(false) }
 
     Column(
@@ -161,7 +165,26 @@ fun SettingsScreen(state: UiState, s: SettingsState, vm: MainViewModel, modifier
         }
 
         Section("Inteligencia artificial") {
-            ClaudeAnalyst.MODELS.forEach { (id, label) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = s.aiProvider == AiProvider.CLAUDE, onClick = { vm.setAiProvider(AiProvider.CLAUDE) }, label = { Text("Claude") })
+                FilterChip(
+                    selected = s.aiProvider == AiProvider.OPENAI_COMPATIBLE,
+                    onClick = { vm.setAiProvider(AiProvider.OPENAI_COMPATIBLE) },
+                    label = { Text("Compatible con OpenAI") },
+                )
+            }
+            if (s.aiProvider == AiProvider.OPENAI_COMPATIBLE) {
+                Text(
+                    "Funciona con OpenAI, OpenRouter, Groq, DeepSeek, Mistral, Together, o Ollama y LM Studio en tu red. " +
+                        "Ejemplos de URL: https://api.openai.com/v1 · https://openrouter.ai/api/v1 · https://api.groq.com/openai/v1 · http://192.168.1.10:11434/v1",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedTextField(value = oaUrl, onValueChange = { oaUrl = it }, label = { Text("URL base de la API") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = oaModel, onValueChange = { oaModel = it }, label = { Text("Modelo (p. ej. gpt-4o)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                SecretField("Clave de API (vacía si es local)", s.hasOpenAiKey, oaKey) { oaKey = it }
+                Button(onClick = { vm.saveOpenAi(oaUrl, oaModel, oaKey); oaKey = "" }) { Text("Guardar IA") }
+                Text("La búsqueda de noticias en la web solo está disponible con Claude.", style = MaterialTheme.typography.bodySmall)
+            } else ClaudeAnalyst.MODELS.forEach { (id, label) ->
                 Row(
                     Modifier.fillMaxWidth().selectable(selected = s.model == id, onClick = { vm.setModel(id) }),
                     verticalAlignment = Alignment.CenterVertically,
@@ -170,7 +193,9 @@ fun SettingsScreen(state: UiState, s: SettingsState, vm: MainViewModel, modifier
                     Text(label)
                 }
             }
-            SwitchRow("Consultar noticias en la web", "Más informado, pero cada análisis tarda y cuesta algo más.", s.useNews, vm::setUseNews)
+            if (s.aiProvider == AiProvider.CLAUDE) {
+                SwitchRow("Consultar noticias en la web", "Más informado, pero cada análisis tarda y cuesta algo más.", s.useNews, vm::setUseNews)
+            }
         }
 
         Section("Acciones que vigila") {

@@ -101,7 +101,7 @@ fun SetupCard(onGoToSettings: () -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Empieza aquí", style = MaterialTheme.typography.titleLarge)
             Text("1. Crea una cuenta gratuita en alpaca.markets y, en la sección Paper Trading, genera tus claves de API (dinero ficticio).")
-            Text("2. Crea una clave de API de Claude en console.anthropic.com.")
+            Text("2. Crea una clave de API de Claude en console.anthropic.com, o usa cualquier IA compatible con OpenAI (OpenAI, OpenRouter, Groq, DeepSeek, Ollama…).")
             Text("3. Pégalas en Ajustes. Se guardan cifradas solo en este móvil.")
             Spacer(Modifier.height(4.dp))
             Button(onClick = onGoToSettings) { Text("Ir a Ajustes") }

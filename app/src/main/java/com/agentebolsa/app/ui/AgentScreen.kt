@@ -52,7 +52,7 @@ fun AgentScreen(
     modifier: Modifier = Modifier,
 ) {
     var confirmTarget by remember { mutableStateOf<PendingOrder?>(null) }
-    val ready = settings.hasClaudeKey &&
+    val ready = settings.hasAiConfig &&
         (if (settings.mode == TradingMode.SIMULADO) settings.hasPaperKeys else settings.hasLiveKeys)
 
     LazyColumn(

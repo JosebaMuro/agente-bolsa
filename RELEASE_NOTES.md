@@ -1,9 +1,11 @@
-Agente de inversión con IA para Android (Alpaca + Claude).
+Agente de inversión con IA para Android (Alpaca + Claude o cualquier IA compatible con OpenAI).
+
+**Novedad en 1.1.0**: en Ajustes › Inteligencia artificial puedes elegir «Compatible con OpenAI» e indicar la URL, el modelo y la clave (OpenAI, OpenRouter, Groq, DeepSeek, Mistral, Ollama, LM Studio…).
 
 **Cómo instalarlo**
 1. Descarga `AgenteBolsa-X.Y.Z.apk` desde el móvil (abajo, en *Assets*) y ábrelo. Android te pedirá permitir instalar apps de este origen.
 2. Crea una cuenta gratuita en alpaca.markets y genera las claves de **Paper Trading** (dinero ficticio).
-3. Crea una clave de API en console.anthropic.com.
+3. Crea una clave de API en console.anthropic.com, o usa tu proveedor compatible con OpenAI.
 4. En la app: **Ajustes** → pega las claves → **Guardar** → **Probar conexión**. Después, en **Agente**, pulsa **Analizar ahora**.
 
 **Incluye**

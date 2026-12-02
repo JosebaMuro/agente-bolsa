@@ -60,7 +60,7 @@ fun PortfolioScreen(
                 else IconButton(onClick = vm::refresh) { Icon(Icons.Filled.Refresh, "Actualizar") }
             }
         }
-        if (!hasKeys || !settings.hasClaudeKey) {
+        if (!hasKeys || !settings.hasAiConfig) {
             item { SetupCard(onGoToSettings) }
         }
         val p = state.portfolio

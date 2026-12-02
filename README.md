@@ -1,7 +1,7 @@
 # Agente Bolsa
 
 App Android con un agente de inversión con IA que opera acciones de EE. UU. con prudencia.
-Usa **Alpaca** como broker (con cuenta simulada gratuita) y **Claude** (Anthropic) para analizar el mercado.
+Usa **Alpaca** como broker (con cuenta simulada gratuita) y **Claude** (Anthropic) o **cualquier API compatible con OpenAI** (OpenAI, OpenRouter, Groq, DeepSeek, Mistral, Ollama, LM Studio…) para analizar el mercado.
 
 > Invertir conlleva riesgo de pérdida. Esta app no es asesoramiento financiero y ningún agente garantiza beneficios.
 > Empieza siempre en modo simulado.
@@ -26,7 +26,7 @@ Usa **Alpaca** como broker (con cuenta simulada gratuita) y **Claude** (Anthropi
 
 1. Instala el APK de la última versión en [Releases](../../releases) (permite «instalar apps de origen desconocido»).
 2. Crea una cuenta gratuita en [alpaca.markets](https://alpaca.markets) y genera las claves de **Paper Trading**.
-3. Crea una clave de API en [console.anthropic.com](https://console.anthropic.com).
+3. Crea una clave de API en [console.anthropic.com](https://console.anthropic.com), o usa tu proveedor compatible con OpenAI (en Ajustes › Inteligencia artificial pones la URL, el modelo y la clave).
 4. En la app, ve a **Ajustes**, pega las claves, pulsa **Guardar** y luego **Probar conexión**.
 5. En **Agente**, pulsa **Analizar ahora**.
 
