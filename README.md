@@ -43,4 +43,4 @@ Con el agente automático cada hora son unos 7 análisis al día de mercado; pue
 - `app/`: app Android (Jetpack Compose).
 
 Para probar solo la lógica sin Android SDK: `./gradlew -PcoreOnly=true :core:test`.
-Cada etiqueta `vX.Y.Z` compila el APK y publica un release automáticamente (GitHub Actions).
+Para publicar una versión nueva, sube el número del archivo `VERSION`: GitHub Actions compila el APK y crea el release `vX.Y.Z`.
