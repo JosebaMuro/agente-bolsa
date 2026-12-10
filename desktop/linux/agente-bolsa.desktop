@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Agente Bolsa
+Comment=Agente de inversión con IA
+Exec=AgenteBolsa
+Icon=agente-bolsa
+Categories=Office;Finance;
+Terminal=false
+StartupWMClass=com-agentebolsa-desktop-MainKt

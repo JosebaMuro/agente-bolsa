@@ -1,9 +1,15 @@
-Agente de inversión con IA para Android (Alpaca + Claude o cualquier IA compatible con OpenAI).
+Agente de inversión con IA para Android, Windows y Linux (Alpaca + Claude o cualquier IA compatible con OpenAI).
 
-**Novedad en 1.1.0**: en Ajustes › Inteligencia artificial puedes elegir «Compatible con OpenAI» e indicar la URL, el modelo y la clave (OpenAI, OpenRouter, Groq, DeepSeek, Mistral, Ollama, LM Studio…).
+**Novedad en 1.2.0**: versión de escritorio para Windows y Linux, con las mismas pantallas que la del móvil.
 
-**Cómo instalarlo**
-1. Descarga `AgenteBolsa-X.Y.Z.apk` desde el móvil (abajo, en *Assets*) y ábrelo. Android te pedirá permitir instalar apps de este origen.
+**Qué archivo descargar** (abajo, en *Assets*)
+- Android: `AgenteBolsa-X.Y.Z.apk`. Ábrelo en el móvil; Android te pedirá permitir instalar apps de este origen.
+- Windows: `…-windows-x64.msi` (instalador; no pide permisos de administrador) o `…-windows-x64-portable.zip` (descomprime y abre `AgenteBolsa.exe`; ajustes y claves se guardan en la carpeta `datos`).
+- Linux: `…-linux-amd64.deb` (Debian, Ubuntu, Mint), `…-linux-x86_64.AppImage` (cualquier distribución: dale permiso de ejecución y ábrelo) o `…-linux-x64.run` (instalador para tu usuario: `sh AgenteBolsa-X.Y.Z-linux-x64.run`).
+- Windows y SmartScreen: como el instalador no está firmado con un certificado de pago, Windows puede avisar; pulsa «Más información» › «Ejecutar de todas formas».
+
+**Cómo empezar**
+1. Instala la versión de tu dispositivo.
 2. Crea una cuenta gratuita en alpaca.markets y genera las claves de **Paper Trading** (dinero ficticio).
 3. Crea una clave de API en console.anthropic.com, o usa tu proveedor compatible con OpenAI.
 4. En la app: **Ajustes** → pega las claves → **Guardar** → **Probar conexión**. Después, en **Agente**, pulsa **Analizar ahora**.
@@ -15,4 +21,4 @@ Agente de inversión con IA para Android (Alpaca + Claude o cualquier IA compati
 - Modo simulado por defecto; el modo real exige escribir «REAL» y confirmar cada orden.
 - Agente automático en segundo plano con notificaciones, y chat para hacerle preguntas.
 
-Las claves se guardan cifradas solo en tu móvil. Invertir conlleva riesgo; esto no es asesoramiento financiero.
+Las claves se guardan cifradas solo en tu dispositivo (en el ordenador, en el almacén de claves del sistema). Invertir conlleva riesgo; esto no es asesoramiento financiero.

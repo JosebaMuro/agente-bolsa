@@ -10,6 +10,7 @@ pluginManagement {
         id("org.jetbrains.kotlin.jvm") version "2.0.21"
         id("org.jetbrains.kotlin.plugin.compose") version "2.0.21"
         id("org.jetbrains.kotlin.plugin.serialization") version "2.0.21"
+        id("org.jetbrains.compose") version "1.7.3"
     }
 }
 dependencyResolutionManagement {
@@ -21,7 +22,9 @@ dependencyResolutionManagement {
 }
 rootProject.name = "AgenteBolsa"
 include(":core")
-// Pasa -PcoreOnly=true para compilar y probar solo la lógica (sin Android SDK).
+// App de escritorio (Windows y Linux) con Compose Desktop; no necesita el Android SDK.
+include(":desktop")
+// Pasa -PcoreOnly=true para compilar sin el módulo Android (sin Android SDK).
 if (providers.gradleProperty("coreOnly").orNull != "true") {
     include(":app")
 }

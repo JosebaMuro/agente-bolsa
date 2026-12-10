@@ -1,0 +1,4 @@
+#!/bin/sh
+# Punto de entrada del AppImage: arranca la app incluida (con su propio Java).
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/AgenteBolsa/bin/AgenteBolsa" "$@"

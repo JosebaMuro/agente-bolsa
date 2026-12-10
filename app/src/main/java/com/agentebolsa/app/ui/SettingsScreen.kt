@@ -108,7 +108,7 @@ fun SettingsScreen(state: UiState, s: SettingsState, vm: MainViewModel, modifier
 
         Section("Claves de API") {
             Text(
-                "Se guardan cifradas solo en este móvil. Nunca se envían a ningún sitio salvo a Alpaca y Anthropic.",
+                "Se guardan cifradas solo en este dispositivo. Nunca se envían a ningún sitio salvo a Alpaca y Anthropic.",
                 style = MaterialTheme.typography.bodySmall,
             )
             Text("Alpaca · cuenta simulada (Paper Trading)", style = MaterialTheme.typography.labelLarge)
@@ -257,7 +257,7 @@ fun SettingsScreen(state: UiState, s: SettingsState, vm: MainViewModel, modifier
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("¿Borrar las claves?") },
-            text = { Text("Se borrarán todas las claves de este móvil y se apagará el agente automático.") },
+            text = { Text("Se borrarán todas las claves de este dispositivo y se apagará el agente automático.") },
             confirmButton = { TextButton(onClick = { confirmDelete = false; vm.deleteKeys() }) { Text("Borrar", color = Loss) } },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancelar") } },
         )
