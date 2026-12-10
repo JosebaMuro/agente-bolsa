@@ -1,7 +1,8 @@
-name: Compilar APK
+name: Compilar app
 
-# Cada push a main compila y prueba la app. Si la versión del archivo VERSION
-# todavía no tiene release, se crea el release vX.Y.Z con el APK adjunto.
+# Cada push a main compila y prueba la app para Android, Windows y Linux. Si la versión del
+# archivo VERSION todavía no tiene release, se crea el release vX.Y.Z con todos los archivos:
+#   Android: APK · Windows: instalador MSI y zip portable · Linux: .deb, AppImage e instalador .run
 on:
   push:
     branches: [main]
@@ -12,19 +13,15 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  version:
     runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      release: ${{ steps.version.outputs.release }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - uses: gradle/actions/setup-gradle@v4
 
       - name: Versión
         id: version
@@ -36,6 +33,19 @@ jobs:
           else
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
 
       - name: Clave de firma (opcional, desde secreto)
         env:
@@ -51,22 +61,110 @@ jobs:
         run: >
           ./gradlew --no-daemon :core:test :app:assembleRelease
           -PappVersionCode=${{ github.run_number }}
-          -PappVersionName=${{ steps.version.outputs.name }}
+          -PappVersionName=${{ needs.version.outputs.name }}
 
       - name: Renombrar APK
-        run: cp app/build/outputs/apk/release/app-release.apk "AgenteBolsa-${{ steps.version.outputs.name }}.apk"
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/AgenteBolsa-${{ needs.version.outputs.name }}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AgenteBolsa-${{ steps.version.outputs.name }}
-          path: AgenteBolsa-*.apk
+          name: AgenteBolsa-${{ needs.version.outputs.name }}-android
+          path: dist/*
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar MSI y app portable
+        run: >
+          ./gradlew --no-daemon -PcoreOnly=true
+          :desktop:packageMsi :desktop:createDistributable
+          -PappVersionName=${{ needs.version.outputs.name }}
+
+      - name: Preparar archivos
+        shell: pwsh
+        run: |
+          $v = "${{ needs.version.outputs.name }}"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $msi = Get-ChildItem desktop/build/compose/binaries/main/msi/*.msi | Select-Object -First 1
+          Copy-Item $msi.FullName "dist/AgenteBolsa-$v-windows-x64.msi"
+          # Versión portable: con la carpeta «datos» la app guarda ahí ajustes y claves.
+          $app = "desktop/build/compose/binaries/main/app/AgenteBolsa"
+          New-Item -ItemType Directory -Force "$app/datos" | Out-Null
+          Compress-Archive -Path $app -DestinationPath "dist/AgenteBolsa-$v-windows-x64-portable.zip"
+          Get-ChildItem dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgenteBolsa-${{ needs.version.outputs.name }}-windows
+          path: dist/*
+
+  linux:
+    needs: version
+    # Ubuntu 22.04 para que el AppImage y el .run funcionen también en distribuciones algo antiguas.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Herramientas de empaquetado
+        run: sudo apt-get update && sudo apt-get install -y makeself fakeroot
+
+      - name: Compilar .deb y app
+        run: >
+          ./gradlew --no-daemon -PcoreOnly=true
+          :desktop:packageDeb :desktop:createDistributable
+          -PappVersionName=${{ needs.version.outputs.name }}
+
+      - name: AppImage y .run
+        run: |
+          V="${{ needs.version.outputs.name }}"
+          mkdir -p dist
+          cp desktop/build/compose/binaries/main/deb/*.deb "dist/AgenteBolsa-$V-linux-amd64.deb"
+          desktop/linux/package.sh "$V" dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgenteBolsa-${{ needs.version.outputs.name }}-linux
+          path: dist/*
+
+  release:
+    needs: [version, android, windows, linux]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
 
       - name: Publicar release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.version.outputs.release == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.version.outputs.name }}
+          tag_name: v${{ needs.version.outputs.name }}
           target_commitish: ${{ github.sha }}
-          name: Agente Bolsa ${{ steps.version.outputs.name }}
+          name: Agente Bolsa ${{ needs.version.outputs.name }}
           body_path: RELEASE_NOTES.md
-          files: AgenteBolsa-*.apk
+          files: dist/*
